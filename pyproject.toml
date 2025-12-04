@@ -1,0 +1,295 @@
+[build-system]
+requires = ["setuptools>=45", "wheel", "setuptools_scm[toml]>=6.2"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "video-stream-archiving"
+description = "A production-ready, serverless video stream archiving system built on AWS Lambda"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "Video Stream Archiving Team", email = "team@video-archiving.com"}
+]
+maintainers = [
+    {name = "Video Stream Archiving Team", email = "team@video-archiving.com"}
+]
+keywords = [
+    "video",
+    "streaming",
+    "archiving",
+    "aws",
+    "lambda",
+    "serverless",
+    "cdk",
+    "youtube",
+    "twitch",
+    "facebook",
+    "instagram"
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: System :: Archiving",
+]
+requires-python = ">=3.8"
+dependencies = [
+    "aws-cdk-lib>=2.50.0",
+    "aws-cdk.aws-lambda-python-alpha>=2.50.0a0",
+    "aws-cdk.aws-s3-assets>=2.50.0",
+    "aws-cdk.aws-s3-deployment>=2.50.0",
+    "boto3>=1.26.0",
+    "botocore>=1.29.0",
+    "requests>=2.28.0",
+    "urllib3>=1.26.0",
+    "python-dotenv>=0.19.0",
+    "pydantic>=1.10.0",
+    "structlog>=22.1.0",
+    "click>=8.1.0",
+    "jinja2>=3.1.0",
+    "pyyaml>=6.0",
+    "jsonschema>=4.17.0",
+    "cryptography>=38.0.0",
+    "aiohttp>=3.8.0",
+    "asyncio-throttle>=1.0.0",
+]
+dynamic = ["version"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.2.0",
+    "pytest-cov>=4.0.0",
+    "pytest-asyncio>=0.20.0",
+    "pytest-mock>=3.10.0",
+    "pytest-xdist>=3.1.0",
+    "black>=22.10.0",
+    "isort>=5.11.0",
+    "flake8>=6.0.0",
+    "flake8-docstrings>=1.6.0",
+    "flake8-import-order>=0.18.0",
+    "flake8-bugbear>=22.10.0",
+    "mypy>=0.991",
+    "types-all>=1.0.0",
+    "bandit>=1.7.4",
+    "safety>=2.3.5",
+    "pre-commit>=2.20.0",
+    "tox>=4.0.0",
+    "sphinx>=5.3.0",
+    "sphinx-rtd-theme>=1.1.0",
+    "myst-parser>=0.18.0",
+    "twine>=4.0.0",
+    "wheel>=0.38.0",
+    "build>=0.8.0",
+]
+test = [
+    "pytest>=7.2.0",
+    "pytest-cov>=4.0.0",
+    "pytest-asyncio>=0.20.0",
+    "pytest-mock>=3.10.0",
+    "pytest-xdist>=3.1.0",
+    "factory-boy>=3.2.0",
+    "faker>=15.1.0",
+    "freezegun>=1.2.0",
+    "moto[s3,lambda,dynamodb]>=4.1.0",
+]
+docs = [
+    "sphinx>=5.3.0",
+    "sphinx-rtd-theme>=1.1.0",
+    "myst-parser>=0.18.0",
+    "sphinx-autodoc-typehints>=1.19.0",
+    "sphinx-click>=4.3.0",
+    "sphinx-copybutton>=0.5.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/your-org/video-stream-archiving"
+Documentation = "https://video-stream-archiving.readthedocs.io/"
+Repository = "https://github.com/your-org/video-stream-archiving"
+"Bug Tracker" = "https://github.com/your-org/video-stream-archiving/issues"
+Changelog = "https://github.com/your-org/video-stream-archiving/blob/main/CHANGELOG.md"
+
+[project.scripts]
+video-archiver = "video_stream_archiving.cli:main"
+video-archiver-deploy = "video_stream_archiving.deploy:main"
+
+[tool.setuptools]
+packages = ["video_stream_archiving"]
+
+[tool.setuptools_scm]
+write_to = "video_stream_archiving/_version.py"
+
+# Black configuration
+[tool.black]
+line-length = 88
+target-version = ['py38', 'py39', 'py310', 'py311']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+# isort configuration
+[tool.isort]
+profile = "black"
+multi_line_output = 3
+line_length = 88
+known_first_party = ["video_stream_archiving"]
+known_third_party = ["boto3", "botocore", "aws_cdk", "requests", "pytest"]
+
+# pytest configuration
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--cov=video_stream_archiving",
+    "--cov-report=term-missing",
+    "--cov-report=html",
+    "--cov-report=xml",
+    "--cov-fail-under=80",
+]
+testpaths = ["tests"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "unit: marks tests as unit tests",
+    "aws: marks tests that require AWS credentials",
+    "smoke: marks tests as smoke tests",
+]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+# Coverage configuration
+[tool.coverage.run]
+source = ["video_stream_archiving"]
+omit = [
+    "*/tests/*",
+    "*/test_*",
+    "*/__pycache__/*",
+    "*/.*",
+    "setup.py",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if self.debug:",
+    "if settings.DEBUG",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if 0:",
+    "if __name__ == .__main__.:",
+    "class .*\\bProtocol\\):",
+    "@(abc\\.)?abstractmethod",
+]
+
+# MyPy configuration
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+strict_equality = true
+
+[[tool.mypy.overrides]]
+module = [
+    "boto3.*",
+    "botocore.*",
+    "aws_cdk.*",
+    "requests.*",
+    "structlog.*",
+    "click.*",
+    "jinja2.*",
+    "yaml.*",
+    "aiohttp.*",
+]
+ignore_missing_imports = true
+
+# Bandit configuration
+[tool.bandit]
+exclude_dirs = ["tests", "build", "dist"]
+skips = ["B101", "B601"]
+
+# Flake8 configuration (in setup.cfg or .flake8 file)
+# [tool.flake8] is not supported, using .flake8 file instead
+
+# Tox configuration
+[tool.tox]
+legacy_tox_ini = """
+[tox]
+envlist = py38,py39,py310,py311,flake8,mypy,bandit,safety
+isolated_build = true
+
+[testenv]
+deps = 
+    pytest
+    pytest-cov
+    pytest-asyncio
+    pytest-mock
+    pytest-xdist
+    factory-boy
+    faker
+    freezegun
+    moto[s3,lambda,dynamodb]
+commands = pytest {posargs}
+
+[testenv:flake8]
+deps = flake8
+commands = flake8 video_stream_archiving tests
+
+[testenv:mypy]
+deps = mypy
+commands = mypy video_stream_archiving
+
+[testenv:bandit]
+deps = bandit
+commands = bandit -r video_stream_archiving -f json -o bandit-report.json
+
+[testenv:safety]
+deps = safety
+commands = safety check
+
+[testenv:docs]
+deps = 
+    sphinx
+    sphinx-rtd-theme
+    myst-parser
+commands = sphinx-build -b html docs docs/_build/html
+
+[testenv:build]
+deps = 
+    build
+    twine
+    wheel
+commands = 
+    python -m build
+    twine check dist/*
+"""

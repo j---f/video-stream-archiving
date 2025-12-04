@@ -1,0 +1,134 @@
+name: Video Stream Archiving CDK Deployment
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'video-stream-archiving/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'video-stream-archiving/**'
+
+env:
+  AWS_REGION: us-east-1
+  CDK_VERSION: 2.80.0
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+          
+      - name: Install dependencies
+        run: |
+          cd video-stream-archiving
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+          
+      - name: Run unit tests
+        run: |
+          cd video-stream-archiving
+          python -m pytest tests/unit/ -v --cov=.
+          
+      - name: Run integration tests
+        run: |
+          cd video-stream-archiving
+          python -m pytest tests/integration/ -v
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.TEST_AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.TEST_AWS_SECRET_ACCESS_KEY }}
+          
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Run security scan
+        uses: securecodewarrior/github-action-add-sarif@v1
+        with:
+          sarif-file: 'security-scan-results.sarif'
+          
+  deploy-staging:
+    needs: [test, security-scan]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/develop'
+    environment: staging
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          
+      - name: Setup AWS CDK
+        run: |
+          npm install -g aws-cdk@${{ env.CDK_VERSION }}
+          
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.STAGING_AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.STAGING_AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+          
+      - name: Deploy to staging
+        run: |
+          cd video-stream-archiving
+          cdk deploy VideoArchivingStagingStack --require-approval never --parameters EnvironmentName=staging
+          
+      - name: Run smoke tests
+        run: |
+          cd video-stream-archiving
+          python tests/smoke_tests.py --environment staging
+          
+  deploy-production:
+    needs: [test, security-scan]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          
+      - name: Setup AWS CDK
+        run: |
+          npm install -g aws-cdk@${{ env.CDK_VERSION }}
+          
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.PROD_AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.PROD_AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+          
+      - name: Deploy to production
+        run: |
+          cd video-stream-archiving
+          cdk deploy VideoArchivingProductionStack --require-approval never --parameters EnvironmentName=prod
+          
+      - name: Run production validation
+        run: |
+          cd video-stream-archiving
+          python tests/production_validation.py --environment production
+          
+      - name: Notify deployment success
+        uses: 8398a7/action-slack@v3
+        with:
+          status: success
+          channel: '#deployments'
+          text: 'Video archiving system deployed to production successfully!'
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

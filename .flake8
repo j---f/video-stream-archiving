@@ -1,0 +1,37 @@
+[flake8]
+max-line-length = 88
+extend-ignore = 
+    # E203: whitespace before ':' (conflicts with black)
+    E203,
+    # W503: line break before binary operator (conflicts with black)
+    W503,
+    # E501: line too long (handled by black)
+    E501
+exclude = 
+    .git,
+    __pycache__,
+    .venv,
+    venv,
+    build,
+    dist,
+    .eggs,
+    *.egg-info,
+    .tox,
+    .mypy_cache,
+    .pytest_cache,
+    .coverage,
+    htmlcov,
+    .cdk.staging,
+    cdk.out
+per-file-ignores =
+    # Tests can have longer lines and more complex structures
+    tests/*:E501,F401,F811,
+    # __init__.py files can have unused imports
+    __init__.py:F401,
+    # Version files can have unused variables
+    version.py:F841,
+    # CDK app files can have complex structures
+    app.py:E501,C901
+max-complexity = 10
+import-order-style = google
+application-import-names = video_stream_archiving
