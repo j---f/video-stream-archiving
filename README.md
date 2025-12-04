@@ -1,5 +1,13 @@
 # Video Stream Archiving System
 
+[![GitHub release](https://img.shields.io/github/release/your-org/video-stream-archiving.svg)](https://github.com/your-org/video-stream-archiving/releases)
+[![GitHub license](https://img.shields.io/github/license/your-org/video-stream-archiving.svg)](https://github.com/your-org/video-stream-archiving/blob/main/LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/your-org/video-stream-archiving.svg?style=social)](https://github.com/your-org/video-stream-archiving/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/your-org/video-stream-archiving.svg?style=social)](https://github.com/your-org/video-stream-archiving/network)
+[![Build Status](https://github.com/your-org/video-stream-archiving/workflows/CI%2FCD%20Pipeline/badge.svg)](https://github.com/your-org/video-stream-archiving/actions)
+[![Coverage](https://img.shields.io/codecov/c/github/your-org/video-stream-archiving)](https://codecov.io/gh/your-org/video-stream-archiving)
+[![Code Quality](https://img.shields.io/lgtm/grade/github/your-org/video-stream-archiving?logo=lgtm&logoWidth=18)](https://lgtm.com/projects/g/your-org/video-stream-archiving)
+
 A production-ready, serverless video stream archiving system built on AWS Lambda that automatically detects, records, and processes live streams from multiple platforms.
 
 ## 🚀 Features
@@ -77,31 +85,53 @@ A production-ready, serverless video stream archiving system built on AWS Lambda
 
 ### Prerequisites
 
-- Python 3.9+
+- Python 3.8+
 - AWS CLI configured
 - AWS CDK installed
 - Node.js 16+ (for CDK)
+- GitHub CLI (for repository setup)
 
 ### Installation
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/your-org/video-stream-archiving.git
    cd video-stream-archiving
    ```
 
-2. **Install dependencies**
+2. **Set up development environment**
    ```bash
+   # Create virtual environment
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   
+   # Install dependencies
    pip install -r requirements.txt
    pip install -r requirements-dev.txt
+   
+   # Install Node.js dependencies
+   npm install
+   
+   # Set up pre-commit hooks
+   pre-commit install
    ```
 
-3. **Deploy CDK infrastructure**
+3. **Set up GitHub repository** (optional)
    ```bash
+   # Run automated GitHub setup
+   ./scripts/setup_github_repo.sh
+   ```
+
+4. **Deploy CDK infrastructure**
+   ```bash
+   # Bootstrap CDK (first time only)
+   cdk bootstrap
+   
+   # Deploy to development environment
    ./deploy.sh dev
    ```
 
-4. **Configure channels**
+5. **Configure channels**
    ```bash
    # Update SSM Parameter Store with channel configurations
    aws ssm put-parameter \
@@ -110,7 +140,7 @@ A production-ready, serverless video stream archiving system built on AWS Lambda
      --type StringList
    ```
 
-5. **Test the deployment**
+6. **Test the deployment**
    ```bash
    python tests/run_tests.py --type all
    ```
@@ -466,12 +496,7 @@ result = lambda_handler(event, context)
 
 ## 🤝 Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests for new functionality
-5. Ensure all tests pass
-6. Submit a pull request
+We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
 
 ### Development Guidelines
 
@@ -480,6 +505,21 @@ result = lambda_handler(event, context)
 - Include docstrings for all modules and functions
 - Write unit tests for new functionality
 - Update documentation for API changes
+
+### Submitting Changes
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests for new functionality
+5. Ensure all tests pass
+6. Submit a pull request
+
+## 📋 Project Board
+
+- [GitHub Projects](https://github.com/your-org/video-stream-archiving/projects)
+- [Issue Tracker](https://github.com/your-org/video-stream-archiving/issues)
+- [Discussions](https://github.com/your-org/video-stream-archiving/discussions)
 
 ## 📄 License
 
@@ -494,6 +534,27 @@ For support and questions:
 - Review the documentation
 - Contact the maintainers
 
+## 🏆 Acknowledgments
+
+- Thanks to all [contributors](https://github.com/your-org/video-stream-archiving/graphs/contributors)
+- Inspired by modern streaming architecture patterns
+- Built with AWS serverless best practices
+
+## 📊 Repository Statistics
+
+![GitHub language count](https://img.shields.io/github/languages/count/your-org/video-stream-archiving)
+![GitHub top language](https://img.shields.io/github/languages/top/your-org/video-stream-archiving)
+![GitHub repo size](https://img.shields.io/github/repo-size/your-org/video-stream-archiving)
+![GitHub last commit](https://img.shields.io/github/last-commit/your-org/video-stream-archiving)
+
+## 🔗 Related Projects
+
+- [AWS CDK](https://github.com/aws/aws-cdk) - AWS Cloud Development Kit
+- [Serverless Framework](https://github.com/serverless/serverless) - Serverless application framework
+- [Boto3](https://github.com/boto/boto3) - AWS SDK for Python
+
 ---
 
-**Built with ❤️ for the video streaming community**
+<div align="center">
+  <strong>Built with ❤️ for the video streaming community</strong>
+</div>
